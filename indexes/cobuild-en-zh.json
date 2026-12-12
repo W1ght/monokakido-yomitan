@@ -1,0 +1,15 @@
+{
+  "title": "柯林斯高阶英汉双解 (COBUILD EN-ZH)",
+  "revision": "2026.12.13",
+  "format": 3,
+  "sequenced": true,
+  "author": "W1ght (converter); data: Monokakido / moopoint MDX",
+  "url": "https://github.com/W1ght/monokakido-yomitan",
+  "description": "Collins COBUILD Advanced Learner's English-Chinese Dictionary（物書堂版 CCADF.E，moopoint MDX）转换。CEFR 等级、句型、英汉双解例句、同类词；短语和派生词按物書堂搜索索引单独成条。",
+  "attribution": "Collins COBUILD Advanced Learner's English-Chinese Dictionary © HarperCollins Publishers; Monokakido edition.",
+  "sourceLanguage": "en",
+  "targetLanguage": "zh",
+  "isUpdatable": true,
+  "indexUrl": "https://raw.githubusercontent.com/W1ght/monokakido-yomitan/main/indexes/cobuild-en-zh.json",
+  "downloadUrl": "https://github.com/W1ght/monokakido-yomitan/releases/latest/download/cobuild-advanced-en-zh.zip"
+}
