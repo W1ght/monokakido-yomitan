@@ -1,0 +1,15 @@
+{
+  "title": "新選国語辞典 第十版 (物書堂版)",
+  "revision": "2026.12.14",
+  "format": 3,
+  "sequenced": true,
+  "author": "W1ght (converter); data: Monokakido / moopoint MDX",
+  "url": "https://github.com/W1ght/monokakido-yomitan",
+  "description": "小学館『新選国語辞典 第十版』（物書堂版 SSKO10.J）转换。保留原版排版；派生语、惯用句单独成条。",
+  "attribution": "新選国語辞典 第十版 © Shogakukan; Monokakido edition; converted from moopoint MDX.",
+  "sourceLanguage": "ja",
+  "targetLanguage": "ja",
+  "isUpdatable": true,
+  "indexUrl": "https://raw.githubusercontent.com/W1ght/monokakido-yomitan/main/indexes/shinsen10.json",
+  "downloadUrl": "https://github.com/W1ght/monokakido-yomitan/releases/latest/download/shinsen-kokugo-10.zip"
+}

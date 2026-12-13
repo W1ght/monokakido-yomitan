@@ -36,7 +36,7 @@ import css_translate  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
-REVISION = "2026.12.13"
+REVISION = "2026.12.14"
 REPO = "W1ght/monokakido-yomitan"
 BANK = 5000
 

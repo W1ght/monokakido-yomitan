@@ -157,7 +157,7 @@ def _decode_class(m: re.Match) -> str:
 
 
 def convert_selector(sel: str, roots: set[str]) -> str | None:
-    sel = sel.strip()
+    sel = sel.strip().replace(":where(:not(.mk-ordered-styles))", "")  # newer style.css: light rules carry this guard
     if not any(f"mk-css-{r}" in sel for r in roots):
         return None
     if ":where(" in sel or "mk-native" in sel or "#" in sel or "mk-cascade" in sel:
@@ -226,6 +226,9 @@ def translate(css: str, roots: set[str]) -> str:
                 if p == "display" and v not in {"block", "inline", "inline-block", "none", "list-item"}:
                     continue
                 decls.extend(adapt(p, v))
+            ti = next((d.split(":", 1)[1].strip() for d in decls if d.startswith("text-indent:")), "")
+            if ti.startswith("-") and not any(d.startswith(("padding-left", "padding:", "margin-left", "margin:")) for d in decls):
+                decls.append(f"padding-left: {ti[1:]}")  # hanging indent relied on the app's page inset
             if decls:
                 rules.append((", ".join(dict.fromkeys(sels)), decls))
 

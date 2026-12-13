@@ -1,6 +1,6 @@
-# 物書堂英语词典 · Yomitan 版
+# 物書堂词典 · Yomitan 版
 
-把物書堂（Monokakido）App 版英语词典（moopoint 转出的 MDX）重新转换成 Yomitan 词典，Yomitan、Fushi 等支持 Yomitan 格式的工具都能直接导入，zip 不用解压。
+把物書堂（Monokakido）App 版英语、日语词典（moopoint 转出的 MDX）重新转换成 Yomitan 词典，Yomitan、Fushi 等支持 Yomitan 格式的工具都能直接导入，zip 不用解压。
 
 ## 下载
 
@@ -14,6 +14,22 @@
 | [`oxford-collocations-dictionary.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/oxford-collocations-dictionary.zip) | Oxford Collocations Dictionary | 搭配 | 5.3 MB |
 | [`practical-english-usage-4.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/practical-english-usage-4.zip) | Practical English Usage, 4th ed.（Michael Swan） | 语法 / 用法 | 2.3 MB |
 
+日语：
+
+| 文件 | 词典 | 类型 | 大小 |
+| --- | --- | --- | --- |
+| [`shinmeikai-8.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/shinmeikai-8.zip) | 新明解国語辞典 第八版 | 国语 | 12 MB |
+| [`iwanami-kokugo-8.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/iwanami-kokugo-8.zip) | 岩波国語辞典 第八版 | 国语 | 7.5 MB |
+| [`shinsen-kokugo-10.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/shinsen-kokugo-10.zip) | 新選国語辞典 第十版 | 国语 | 8.6 MB |
+| [`gendai-shin-kokugo-7.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/gendai-shin-kokugo-7.zip) | 三省堂 現代新国語辞典 第七版 | 国语 | 9.3 MB |
+| [`nihon-kokugo-daijiten-seisen.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/nihon-kokugo-daijiten-seisen.zip) | 精選版 日本国語大辞典 | 大型国语 | 65 MB |
+| [`kadokawa-ruigo.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/kadokawa-ruigo.zip) | 角川類語新辞典 | 类语 | 4.2 MB |
+| [`kenkyusha-ja-collocation.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/kenkyusha-ja-collocation.zip) | 研究社 日本語コロケーション辞典 | 搭配 | 2.6 MB |
+| [`crown-ja-zh.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/crown-ja-zh.zip) | クラウン日中辞典 | 日中 | 7.4 MB |
+| [`dictionary-of-basic-japanese-grammar.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/dictionary-of-basic-japanese-grammar.zip) | A Dictionary of Basic Japanese Grammar | 语法（日英） | 0.7 MB |
+| [`dictionary-of-advanced-japanese-grammar.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/dictionary-of-advanced-japanese-grammar.zip) | A Dictionary of Advanced Japanese Grammar | 语法（日英） | 1.0 MB |
+| [`japanese-sentence-patterns.zip`](https://github.com/W1ght/monokakido-yomitan/releases/latest/download/japanese-sentence-patterns.zip) | 日本語文型辞典（英語版） | 句型（日英） | 1.5 MB |
+
 每本都带 Yomitan 更新信息（`isUpdatable` / `indexUrl` / `downloadUrl`），支持的工具可以检查更新。
 
 ## 各本说明
@@ -23,6 +39,13 @@
 - **Oxford Learner's Thesaurus**：每组近义词一个词条（词头如 `stop¹ verb`），含共同释义、句型搭配和组内逐词辨析、例句。查组内任一成员（`abandon`、`a bit much`）会列出它所在的全部组。
 - **Oxford Collocations Dictionary**：按词性和搭配类型（ADJECTIVE、VERB + DECISION、PREPOSITION…）分组列出搭配和例句，写作时查自然的词语组合。
 - **Practical English Usage**：语法和用法参考书。按书后索引查词，`since`、`used to`、`each` 直接跳到讲它的小节，每节带标题（如 `with present perfect progressive ► 50.5`）和回到所在主题的链接。
+
+日语各本：
+
+- 查词形式同样来自物書堂搜索索引：词头的假名读法、全部汉字写法（含异体，如 相打ち／相撃ち）都能查到；惯用句、成语（「腹が立つ」「愛の巣」）单独成条，带回到母词条的链接。
+- 带 Yomitan 活用规则（v5 / v1 / vs / adj-i…，从品词标注读出），「歩いた」「勉強させられた」「新しくない」会还原到辞书形。
+- 振假名保留为 ruby，外字图片换成对应文字，原版样式表照常改写。
+- 大辞林、大辞泉、三省堂国語、小学館日中、研究社口語表現另有排版、插图更完整的 Yomitan 版流传，这里不再发布。
 
 ## 和其他转换版的区别
 
@@ -42,6 +65,7 @@ python build.py ced24 path/to/CED24.E dist
 python build.py olt path/to/OLT.E dist
 python build.py ocd path/to/OCD.E dist
 python build.py peu4 path/to/PEU4.E dist
+python build_ja.py shinmeikai8 path/to/SMK8.J dist   # 日语：id 见 build_ja.py 的 DICTS
 python validate.py dist/<词典>.zip dictionary-term-bank-v3-schema.json
 ```
 
@@ -51,4 +75,4 @@ python validate.py dist/<词典>.zip dictionary-term-bank-v3-schema.json
 
 ## 版权
 
-词典内容的版权归出版方（HarperCollins、Oxford University Press）以及电子版的物書堂所有，仅供个人学习使用。本仓库的转换脚本以 MIT 许可发布。
+词典内容的版权归出版方（HarperCollins、Oxford University Press、三省堂、岩波書店、小学館、角川、研究社、くろしお出版、The Japan Times 等）以及电子版的物書堂所有，仅供个人学习使用。本仓库的转换脚本以 MIT 许可发布。
