@@ -36,7 +36,7 @@ import css_translate  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
-REVISION = "2026.12.14"
+REVISION = "2026.12.23"
 REPO = "W1ght/monokakido-yomitan"
 BANK = 5000
 
@@ -94,8 +94,22 @@ STYLE_TAGS = {
     "sub": {"verticalAlign": "sub", "fontSize": "0.75em"},
 }
 PASS_TAGS = {"span", "div", "ul", "ol", "li", "table", "thead", "tbody", "tfoot", "tr", "td", "th", "br"}
-BLOCKISH = {"div", "section", "p", "ul", "ol", "li", "table", "tr"}
+HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
+BLOCKISH = {"div", "section", "p", "ul", "ol", "li", "table", "tr", "nav", "pre"} | HEADINGS
+# reader-generated `mk-*` classes that carry meaning (everything else with that prefix is app machinery):
+# section titles of the thesaurus and the rule between numbered senses. Styled in EXTRA_CSS.
+KEEP_MK_CLASSES = {"mk-reader-section", "mk-reader-sense-divider"}
 SUFFIX = re.compile(r"\s*\(\d+\)$")
+
+
+RAW_RUBY = re.compile(r"\{RB:([^:{}]*):[^{}]*\}")  # unprocessed ruby markup left in the source: {RB:数:すう}
+
+
+def clean_text(s: str | None) -> str | None:
+    """Undo markup the source leaves as literal text (raw ruby, double-escaped entities)."""
+    if not s or ("{RB:" not in s and "&" not in s):
+        return s
+    return re.sub(r"&(amp|lt|gt);", lambda m: {"amp": "&", "lt": "<", "gt": ">"}[m.group(1)], RAW_RUBY.sub(r"\1", s))
 
 
 def ws(s: str) -> str:
@@ -161,6 +175,9 @@ class Converter:
         kids = self.children(el)
         if "mk-native-compact-spacing" in cls or (tag == "span" and not mk and not cls and not el.get("lang")):
             return kids
+        parent = el.getparent()
+        if tag == "a" and parent is not None and parent.get("data-monokakido-tag") == "index":
+            return {"tag": "div", "content": kids} if kids else None  # entry outline: one line per item
         if tag == "a":
             href = el.get("href") or ""
             if href.startswith("sound://"):
@@ -174,7 +191,7 @@ class Converter:
                     return {"tag": "a", "href": f"?query={q}&wildcards=off", "content": inner}
             return kids
         names = [mk] if mk else []
-        names += [c for c in cls if not c.startswith("mk-")]
+        names += [c for c in cls if not c.startswith("mk-") or c in KEEP_MK_CLASSES]
         out_tag = tag if tag in PASS_TAGS else ("div" if tag in BLOCKISH else "span")
         style = None
         if tag in STYLE_TAGS:
@@ -220,7 +237,8 @@ class Converter:
         for c in el:
             add(self.node(c))
             add(c.tail)
-        return out
+        # after merging: the source wraps single brackets in spans, so the markup spans several nodes
+        return [clean_text(x) if isinstance(x, str) else x for x in out]
 
 
 POS_RULES = [
@@ -455,18 +473,23 @@ def main():
                       "banks": nbank}), "->", zpath, os.path.getsize(zpath), flush=True)
 
 
+# browser defaults for headings; placed before the publisher's rules so those still win
+HEADING_CSS = "\n".join(f'[data-sc-class~="{h}"] {{ display: block; font-weight: bold; }}' for h in sorted(HEADINGS)) + "\n"
+
 EXTRA_CSS = """
 /* added by the converter */
 [data-sc-class~="mk-back"] { margin-top: .4em; font-size: .9em; opacity: .8; }
 [data-sc-class~="mk-link"] { text-decoration: none; }
 [data-sc-class~="mk-root"] { padding-top: 0; padding-bottom: 0; }
+[data-sc-class~="mk-reader-section"] { font-weight: bold; margin: .6em 0 .25em; padding: .15em .5em; border-left: .35em solid currentColor; }
+[data-sc-class~="mk-reader-sense-divider"] { display: block; border-top: 1px solid currentColor; padding-top: .4em; margin-top: .5em; }
 [data-sc-class~="mk-subhead"] { font-weight: bold; margin-bottom: .3em; padding-bottom: .15em; border-bottom: 1px solid currentColor; }
 """
 
 
 def build_css(src: str, roots: set[str], extra: str = "") -> str:
     css = open(os.path.join(src, "style.css"), encoding="utf-8").read()
-    return css_translate.translate(css, roots) + EXTRA_CSS + extra
+    return HEADING_CSS + css_translate.translate(css, roots) + EXTRA_CSS + extra
 
 
 if __name__ == "__main__":

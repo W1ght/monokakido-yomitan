@@ -33,7 +33,8 @@ KEEP_PROPS = {
     "border-top-color", "border-bottom-color", "border-left-color", "border-right-color",
     "content", "list-style", "list-style-type", "letter-spacing", "word-break",
 }
-MAPPED_ELEMENTS = {"i", "b", "em", "strong", "u", "s", "small", "var", "sup", "sub", "section"}
+MAPPED_ELEMENTS = {"i", "b", "em", "strong", "u", "s", "small", "var", "sup", "sub", "section",
+                   "h1", "h2", "h3", "h4", "h5", "h6"}
 NAMED = {
     "black": (0, 0, 0), "white": (255, 255, 255), "red": (255, 0, 0), "blue": (0, 0, 255),
     "green": (0, 128, 0), "gray": (128, 128, 128), "grey": (128, 128, 128),

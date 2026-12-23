@@ -223,6 +223,52 @@ class JaConverter(Converter):
         return super().node(el)
 
 
+KANJI_RUN = re.compile(r"[㐀-鿿豈-﫿々〆ヶ]+")
+
+
+def hira(t: str) -> str:
+    return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in t)
+
+
+def pick_reading(term: str, keys: set[str], known: dict[str, set[str]], body: str = "") -> str:
+    """The index lists every variant of an idiom (失敗は成功のもと: …のもと / …のはは) plus fragments of it.
+    Take the one that fits the written form: its kana must line up, then the entry's own ruby decides
+    (情緒じょうちょ・じょうしょ: the main reading comes first, right after the kanji), then readings known
+    from the book's headwords. Remaining ties are broken alphabetically, so rebuilding gives the same file."""
+    if not keys:
+        return ""
+    parts = re.split(f"({KANJI_RUN.pattern})", re.sub(r"[（(［\[][^）)］\]]*[）)］\]]", "", term))
+    runs, following = parts[1::2], [hira(t)[:1] for t in parts[2::2]]
+    rx = "".join("(.+)" if n % 2 else "".join(re.escape(c) for c in hira(t) if KANA.match(c))
+                 for n, t in enumerate(parts))
+    raw = re.sub(r"[（(\s‐‑]", "", body)  # ruby is spaced in the source: じょう ちょ
+    low = hira(raw)
+
+    def ruby_at(run: str, g: str, okurigana: str) -> int | None:
+        """Where the text gives `g` as the reading of `run`; the ruby may cover only its tail (虚実皮膜 / 皮膜ひまく)."""
+        found = []
+        for a in range(len(run)):
+            for b in range(len(g) if a else 1):
+                piece = run[a:] + g[b:]
+                at = low.find(piece)
+                while at >= 0:
+                    end = at + len(piece)
+                    if end >= len(raw) or not "ぁ" <= raw[end] <= "ん" or raw[end] == okurigana:
+                        found.append(at)
+                        break
+                    at = low.find(piece, at + 1)
+        return min(found, default=None)
+
+    def rank(k: str):
+        m = re.fullmatch(rx, k)
+        groups = m.groups() if m else ()
+        at = [p for p in map(ruby_at, runs, groups, following) if p is not None] if raw else []
+        hits = sum(g in known.get(run, ()) for run, g in zip(runs, groups))
+        return (not m, -len(at), -hits, sum(at), -len(k), k)
+
+    return min(keys, key=rank)
+
+
 def main():
     did, src, outdir = sys.argv[1], sys.argv[2], sys.argv[3]
     cfg = DICTS[did]
@@ -275,6 +321,11 @@ def main():
         elif HAS_KANJI.search(folded) and folded not in forms[akey]:
             forms[akey].append(folded)
 
+    known = collections.defaultdict(set)  # written form -> readings, from the book's own headwords
+    for a, fs in forms.items():
+        for f in fs:
+            known[f] |= kana.get(a, set())
+
     def heads_for(akey, label, kana_keys, idx_forms):
         if "【" not in label:
             # katakana loanwords, alphanumerics, 類語 / 日中 labels: the label itself is the written form
@@ -287,10 +338,10 @@ def main():
                 # kana-preferred headwords (三国: かける) still list their kanji spellings in the index
                 ks = [f for f in idx_forms if genuine_form(f, label)][:4]
                 return [(f, t) for f in ks] + [(t, "")] if ks else [(t, "")]
-            rd = max(kana_keys, key=len) if (kana_keys and HAS_KANJI.search(t)) else ""
+            rd = pick_reading(t, kana_keys, known) if (kana_keys and HAS_KANJI.search(t)) else ""
             return [(t, rd)]
         head, lforms = split_label(label)
-        reading = head if head and KANA.match(head) else (max(kana_keys, key=len) if kana_keys else "")
+        reading = head if head and KANA.match(head) else (pick_reading(head or label, kana_keys, known) if kana_keys else "")
         plain = STRIP_FORM.sub("", label)
         idx_forms = [f for f in idx_forms if f in plain or genuine_form(f, label)]
         exprs = list(dict.fromkeys(lforms + idx_forms))
@@ -407,7 +458,7 @@ def main():
                     continue
                 terms = [t]
                 ks_ = sub_kana.get((ks, anchor), set())
-                rd = max(ks_, key=len) if (ks_ and HAS_KANJI.search(t)) else ""
+                rd = pick_reading(t, ks_, known, els[0].text_content()) if (ks_ and HAS_KANJI.search(t)) else ""
             c = conv.node(els[0])
             if not c:
                 continue
